@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+
+# Node / Vite / Expo
+node_modules/
+dist/
+.expo/
+*.local
+
+# Supabase
+supabase/.branches/
+supabase/.temp/
+
+# Editor / OS
+.DS_Store
+.vscode/

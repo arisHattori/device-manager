@@ -1,0 +1,64 @@
+# 実装メモ (device-ledger-spec.md を補足する決定事項)
+
+正式仕様は `device-ledger-spec.md`、作業ルールは `CLAUDE.md` を参照。ここには
+仕様書に明記されていないが実装上必要だった決定事項のみを記録する。
+
+## ロール区分 (2026-07-08)
+
+`users.role` は `admin`/`member`/`external` の3値のみ。モバイルの
+「運用担当者」「利用者」の区別は role だけで判定する
+(`role='member'` は全員 operator 相当)。詳細は `CLAUDE.md` 参照。
+
+## devices.name カラムの追加 (2026-07-09)
+
+仕様書 4-3 の `devices` カラム一覧には無いが、7-3 の検索仕様
+(「端末名・管理コード・機種名・メーカーで横断検索」)が `model` とは別に
+「端末名」を要求しているため `name text`(任意入力)を追加した。
+未入力の端末は `model` を表示名としてフロント側でフォールバック表示する想定。
+
+## loans.notified_at カラムの追加
+
+仕様書 4-4 のカラム一覧には無いが、7-4 の返却リマインドSlack通知を
+重複送信しないためのフラグとして追加。`return_reminder_days` 以内に
+到達し未送信の貸出だけを通知対象にする (Phase7 で使用)。
+
+## RLSポリシーの権限設計
+
+- `is_admin()` / `is_operator()` (admin+member) は SECURITY DEFINER 関数。
+  `users` テーブル自身のRLSと再帰しないようにするため。
+- 運用担当者(member)は **貸出・返却を「自分の分だけ」ではなく誰の分でも操作できる**
+  (6-2「貸出先を選択」「貸出一覧から対象端末を選んで返却」に対応するため、
+  旧仕様の「他人の返却は不可」という記述より個別要件を優先した)。
+- 端末の登録(INSERT)は admin/member 両方可 (6-2 端末自己登録)。
+  編集・廃止・削除は admin のみ。
+- 社外利用者(external)への貸出可否は `settings.allow_external_borrow` を
+  `check_loan_insert` トリガー内で強制する (API層のバリデーションだけに頼らない)。
+- 貸出中の端末は削除不可 (`guard_device_delete` トリガー、7-5)。
+
+## ローカル開発
+
+この開発コンテナには Docker デーモンが無いため `supabase start` を
+実行できず、DBマイグレーション・APIの実地検証は未実施。
+Docker が使える環境で以下を実行して確認すること:
+
+```bash
+supabase start
+supabase db reset   # migrations + seed.sql を適用
+
+cd backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+cp .env.example .env
+uvicorn app.main:app --reload
+```
+
+`backend/tests` はDB接続なしで実行可能 (`pytest`)。ロールガード・JWT検証の
+単体テストのみで、RLSを含む結合動作の検証にはローカルSupabaseが必要。
+
+シードユーザー (パスワードは全員 `password123`):
+
+| メール | ロール |
+|---|---|
+| admin@example.com | admin |
+| operator@example.com | member (運用担当者) |
+| external@example.com | external (利用者) |
