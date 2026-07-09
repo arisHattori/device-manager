@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/auth/AuthContext.tsx","./src/components/DeviceModals.tsx","./src/components/Layout.tsx","./src/lib/api.ts","./src/lib/supabase.ts","./src/pages/DevicesPage.tsx","./src/pages/LoginPage.tsx"],"version":"5.9.3"}
