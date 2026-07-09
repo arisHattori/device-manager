@@ -3,23 +3,19 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 
 import { AuthProvider, useAuth } from './auth/AuthContext'
 import { Layout } from './components/Layout'
+import { DashboardPage } from './pages/DashboardPage'
 import { DevicesPage } from './pages/DevicesPage'
+import { GroupsPage } from './pages/GroupsPage'
 import { LoginPage } from './pages/LoginPage'
+import { OsSupportPage } from './pages/OsSupportPage'
+import { SettingsPage } from './pages/SettingsPage'
+import { UsersPage } from './pages/UsersPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: { retry: 1, refetchOnWindowFocus: false },
   },
 })
-
-function Placeholder({ title }: { title: string }) {
-  return (
-    <div>
-      <h1 className="page-title">{title}</h1>
-      <div className="empty-state">この画面は後続フェーズで実装予定です</div>
-    </div>
-  )
-}
 
 function Gate() {
   const { session, profile, loading, signOut } = useAuth()
@@ -47,12 +43,12 @@ function Gate() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route path="/" element={<Placeholder title="ダッシュボード" />} />
+        <Route path="/" element={<DashboardPage />} />
         <Route path="/devices" element={<DevicesPage />} />
-        <Route path="/groups" element={<Placeholder title="グループ管理" />} />
-        <Route path="/users" element={<Placeholder title="利用者管理" />} />
-        <Route path="/os-support" element={<Placeholder title="マスタデータ管理" />} />
-        <Route path="/settings" element={<Placeholder title="設定" />} />
+        <Route path="/groups" element={<GroupsPage />} />
+        <Route path="/users" element={<UsersPage />} />
+        <Route path="/os-support" element={<OsSupportPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
       </Route>
     </Routes>
   )
