@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
+import { Plus, Trash2, X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { api } from '../lib/api'
@@ -77,6 +77,9 @@ function OsSupportFormModal({
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose} aria-label="閉じる">
+          <X size={18} />
+        </button>
         <h2>{item ? '対応OSマスタ編集' : '対応OSマスタ追加'}</h2>
         <form onSubmit={onSubmit}>
           <div className="form-grid">

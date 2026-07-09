@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useState, type FormEvent, type ReactNode } from 'react'
 
 import { api } from '../lib/api'
@@ -38,6 +39,9 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose} aria-label="閉じる">
+          <X size={18} />
+        </button>
         <h2>{title}</h2>
         {children}
       </div>

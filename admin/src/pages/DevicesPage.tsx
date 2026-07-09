@@ -107,7 +107,7 @@ export function DevicesPage() {
         <div className="search" style={{ position: 'relative' }}>
           <Search
             size={15}
-            color="var(--text-faint)"
+            color="var(--text-tertiary)"
             style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }}
           />
           <input

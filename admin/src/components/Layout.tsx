@@ -41,7 +41,7 @@ export function Layout() {
             return (
               <NavLink key={item.to} to={item.to} end={item.to === '/'}>
                 <Icon size={16} />
-                {item.label}
+                <span>{item.label}</span>
               </NavLink>
             )
           })}

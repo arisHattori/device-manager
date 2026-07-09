@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 
 import type { Device } from '../types'
@@ -27,6 +28,9 @@ export function RegisterQrModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
+        <button className="modal-close" onClick={onClose} aria-label="閉じる">
+          <X size={18} />
+        </button>
         <h2>新規端末登録用QRコード</h2>
         <QrDisplay
           value={registerQrPayload()}

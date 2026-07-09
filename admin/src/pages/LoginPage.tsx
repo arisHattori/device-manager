@@ -27,7 +27,7 @@ export function LoginPage() {
     <div className="login-page">
       <form className="login-card" onSubmit={onSubmit}>
         <h1>
-          <span className="logo-badge" style={{ width: 34, height: 34, borderRadius: 10 }}>
+          <span className="logo-badge logo-badge-public" style={{ width: 34, height: 34, borderRadius: 10 }}>
             <Boxes size={18} color="#fff" />
           </span>
           Device Ledger
