@@ -3,6 +3,30 @@
 正式仕様は `device-ledger-spec.md`、作業ルールは `CLAUDE.md` を参照。ここには
 仕様書に明記されていないが実装上必要だった決定事項のみを記録する。
 
+## ローカル実機検証で見つかった修正 (2026-07-09)
+
+Docker が使えない実行環境で、素の Postgres + ソースビルドした GoTrue (Supabase
+Auth本体) を使って実際にログイン〜ダッシュボード表示〜RLSまで通しで検証した。
+その過程で以下のバグを発見し、`supabase/migrations/20260708000000_initial_schema.sql`
+を修正済み:
+
+- **`guard_user_update` / `guard_loan_update` トリガーが superuser/バッチ処理からの
+  更新を一律拒否していた**。`auth.uid()` は JWTクレームが無いセッション(psqlでの
+  直接操作、service_role相当のバッチ処理など)では null になるが、両トリガーは
+  `is_admin()`/`is_operator()` が null 起因で false になることを考慮しておらず、
+  「管理者のみ変更できます」等のエラーで弾いていた。`seed.sql` の
+  `update public.users set group_id = ...` が実際にこのバグで失敗することを
+  確認した。修正: `auth.uid() is null` の場合は信頼して素通りさせる分岐を追加。
+- **`seed.sql` が `auth.users` の `confirmation_token` 等のトークン系カラムを
+  NULL のまま挿入していた**。GoTrue側のGo構造体が非nullable文字列としてスキャン
+  するため、ログイン時に "converting NULL to string is unsupported" で失敗する。
+  修正: 該当カラムに空文字 `''` を明示するよう `seed.sql` を修正。
+
+なお、この検証専用に用意したツール(`supabase/local-bootstrap.sql`,
+`supabase/local-gotrue-env.sh`, `supabase/local-gotrue-proxy.js`)は **Docker無し
+環境でSupabaseスタックの代替を組むための一時的な検証用スクリプト**であり、
+本来の `supabase start`(Docker)を使うワークフローでは不要・未使用。削除して構わない。
+
 ## ロール区分 (2026-07-08)
 
 `users.role` は `admin`/`member`/`external` の3値のみ。モバイルの

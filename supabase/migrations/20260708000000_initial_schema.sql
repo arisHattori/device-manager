@@ -270,7 +270,10 @@ language plpgsql security definer
 set search_path = public
 as $$
 begin
-  if public.is_operator() then
+  -- auth.uid() が null = JWTクレームの無いサービスコンテキスト
+  -- (superuserによる直接操作・バッチ処理等)。RLSではなくトリガー内の
+  -- 判定なので、service_role相当として信頼して素通りさせる。
+  if auth.uid() is null or public.is_operator() then
     return new;  -- admin / member(運用担当者) は誰の貸出でも返却操作可能
   end if;
 
@@ -388,7 +391,9 @@ language plpgsql security definer
 set search_path = public
 as $$
 begin
-  if public.is_admin() then
+  -- auth.uid() が null = JWTクレームの無いサービスコンテキスト
+  -- (superuserによる直接操作・バッチ処理等)。信頼して素通りさせる。
+  if auth.uid() is null or public.is_admin() then
     return new;
   end if;
   if new.role is distinct from old.role

@@ -7,23 +7,27 @@
 -- auth.users への直接 INSERT は GoTrue のスキーマに合わせた最小構成
 -- -------------------------------------------------------------
 
+-- confirmation_token等のトークン系カラムはGoTrueのGo構造体側がNULL非許容の
+-- string型でスキャンするため、NULLのままにするとログイン時に
+-- "converting NULL to string is unsupported" で失敗する。空文字を明示する。
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password,
   email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
-  created_at, updated_at
+  confirmation_token, recovery_token, email_change_token_new, email_change,
+  reauthentication_token, created_at, updated_at
 ) values
   ('00000000-0000-0000-0000-000000000000', '11111111-1111-1111-1111-111111111111',
    'authenticated', 'authenticated', 'admin@example.com', crypt('password123', gen_salt('bf')),
    now(), '{"provider":"email","providers":["email"],"role":"admin"}', '{"name":"管理者 太郎"}',
-   now(), now()),
+   '', '', '', '', '', now(), now()),
   ('00000000-0000-0000-0000-000000000000', '22222222-2222-2222-2222-222222222222',
    'authenticated', 'authenticated', 'operator@example.com', crypt('password123', gen_salt('bf')),
    now(), '{"provider":"email","providers":["email"],"role":"member"}', '{"name":"運用 花子"}',
-   now(), now()),
+   '', '', '', '', '', now(), now()),
   ('00000000-0000-0000-0000-000000000000', '33333333-3333-3333-3333-333333333333',
    'authenticated', 'authenticated', 'external@example.com', crypt('password123', gen_salt('bf')),
    now(), '{"provider":"email","providers":["email"],"role":"external"}', '{"name":"社外 次郎"}',
-   now(), now());
+   '', '', '', '', '', now(), now());
 
 insert into auth.identities (
   id, provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at
