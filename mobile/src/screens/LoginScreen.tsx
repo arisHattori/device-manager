@@ -1,8 +1,9 @@
+import { Boxes } from 'lucide-react-native'
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform, Text, TextInput, TouchableOpacity, View } from 'react-native'
 
 import { useAuth } from '../auth/AuthContext'
-import { styles } from '../ui'
+import { colors, styles } from '../ui'
 
 export function LoginScreen() {
   const { signIn } = useAuth()
@@ -29,7 +30,24 @@ export function LoginScreen() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <View style={styles.container}>
-        <Text style={[styles.title, { textAlign: 'center', fontSize: 20 }]}>📦 Device Ledger</Text>
+        <View
+          style={{
+            width: 56,
+            height: 56,
+            borderRadius: 16,
+            backgroundColor: colors.accent,
+            alignItems: 'center',
+            justifyContent: 'center',
+            alignSelf: 'center',
+            marginBottom: 16,
+          }}
+        >
+          <Boxes size={28} color="#fff" />
+        </View>
+        <Text style={[styles.title, { textAlign: 'center', fontSize: 21 }]}>Device Ledger</Text>
+        <Text style={[styles.mutedText, { textAlign: 'center', marginTop: -8, marginBottom: 18 }]}>
+          モバイルアプリにログイン
+        </Text>
         <Text style={styles.label}>メールアドレス</Text>
         <TextInput
           style={styles.input}
