@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
 import { DeviceCreateModal, DeviceDetailModal } from '../components/DeviceModals'
+import { RegisterQrModal } from '../components/QrModals'
 import { api } from '../lib/api'
 import {
   CATEGORY_LABELS,
@@ -42,6 +43,7 @@ export function DevicesPage() {
   const [groupId, setGroupId] = useState('')
   const [borrowerId, setBorrowerId] = useState('')
   const [showCreate, setShowCreate] = useState(false)
+  const [showRegisterQr, setShowRegisterQr] = useState(false)
   const [selected, setSelected] = useState<Device | null>(null)
 
   // 検索バーはリアルタイム絞り込み (7-3)。API負荷を抑えるため300msデバウンス。
@@ -148,9 +150,12 @@ export function DevicesPage() {
           ))}
         </select>
         {profile?.role === 'admin' && (
-          <button className="primary" onClick={() => setShowCreate(true)}>
-            ＋ 端末追加
-          </button>
+          <>
+            <button onClick={() => setShowRegisterQr(true)}>登録用QR</button>
+            <button className="primary" onClick={() => setShowCreate(true)}>
+              ＋ 端末追加
+            </button>
+          </>
         )}
       </div>
 
@@ -203,6 +208,7 @@ export function DevicesPage() {
         </div>
       )}
 
+      {showRegisterQr && <RegisterQrModal onClose={() => setShowRegisterQr(false)} />}
       {showCreate && (
         <DeviceCreateModal
           onClose={() => setShowCreate(false)}

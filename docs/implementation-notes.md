@@ -35,6 +35,36 @@
   `check_loan_insert` トリガー内で強制する (API層のバリデーションだけに頼らない)。
 - 貸出中の端末は削除不可 (`guard_device_delete` トリガー、7-5)。
 
+## QRコードのペイロード仕様 (7-1)
+
+貸出用と登録用でtype識別子を分ける。JSON文字列をそのままQR化する:
+
+```json
+{"v": 1, "type": "borrow", "device_id": "<uuid>"}   // 端末ごとの貸出用QR
+{"v": 1, "type": "register"}                        // 新規端末登録用QR
+```
+
+- 生成: 管理システム (`admin/src/components/QrModals.tsx`)。貸出用QRは端末詳細
+  モーダル、登録用QRは端末一覧ツールバーの「登録用QR」から表示
+- 読み取り: モバイル (`mobile/src/types.ts` の `parseQrPayload`)。期待typeと
+  一致しないQR・JSONでないQRはエラー表示して処理を中断する
+- 変更時は必ず両ファイルを対で更新すること
+
+## モバイルの画面構成
+
+単一Expoアプリ。ログイン後 `users.role` で画面分岐 (UI表示の制御のみ。
+実権限はAPI+RLSが担保):
+
+- operator (admin/member): 端末一覧(貸出) / 返却(全貸出対象) / 端末登録
+  (expo-device自動取得 + 登録用QR読み取り) / マイ端末
+- user (external): QRで借りる / マイ端末(返却)
+
+`allow_external_borrow` オフ時の社外利用者の貸出ブロックは
+DBトリガー(check_loan_insert)のエラーがAPI経由でそのまま表示される。
+
+npm audit: admin/backend は脆弱性0件。mobile は Expo CLI 系の推移的依存に
+moderate 11件 (highなし。仕様7-6の必須修正対象はhighのみ)。
+
 ## ローカル開発
 
 この開発コンテナには Docker デーモンが無いため `supabase start` を

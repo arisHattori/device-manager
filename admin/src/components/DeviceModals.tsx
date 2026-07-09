@@ -8,6 +8,7 @@ import {
   type Device,
   type DeviceCategory,
 } from '../types'
+import { borrowQrPayload, QrDisplay } from './QrModals'
 
 const DEVICE_CODE_PATTERN = /^[A-Z]{1,5}-[0-9]{3,}$/
 
@@ -248,6 +249,7 @@ export function DeviceDetailModal({
   })
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const [showQr, setShowQr] = useState(false)
 
   const run = async (action: () => Promise<unknown>) => {
     setError(null)
@@ -294,7 +296,17 @@ export function DeviceDetailModal({
         ステータス: {STATUS_LABELS[device.status]}
         {device.current_borrower_name && ` / 借用者: ${device.current_borrower_name}`}
         {device.due_date && ` / 返却期限: ${device.due_date}`}
+        {' / '}
+        <button type="button" style={{ padding: '2px 10px' }} onClick={() => setShowQr((v) => !v)}>
+          {showQr ? 'QRを隠す' : '貸出用QRコードを表示'}
+        </button>
       </p>
+      {showQr && (
+        <QrDisplay
+          value={borrowQrPayload(device)}
+          caption={`${device.device_code} の貸出用QRコード。印刷して端末に貼付し、モバイルアプリで読み取ると貸出できます`}
+        />
+      )}
       <form onSubmit={onSubmit}>
         <DeviceFormFields values={values} onChange={setValues} showCodeField={false} />
         {error && <p className="error-text">{error}</p>}

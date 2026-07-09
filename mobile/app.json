@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Device Ledger",
+    "slug": "device-ledger",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.deviceledger",
+      "infoPlist": {
+        "NSCameraUsageDescription": "端末のQRコードを読み取って貸出・登録を行うためにカメラを使用します"
+      }
+    },
+    "android": {
+      "package": "com.example.deviceledger",
+      "permissions": ["CAMERA"]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "端末のQRコードを読み取って貸出・登録を行うためにカメラを使用します"
+        }
+      ]
+    ]
+  }
+}
