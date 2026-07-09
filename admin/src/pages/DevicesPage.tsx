@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus, QrCode, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
@@ -103,12 +104,19 @@ export function DevicesPage() {
       </div>
 
       <div className="toolbar">
-        <input
-          className="search"
-          placeholder="端末名・管理コード・機種名・メーカーで検索"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
+        <div className="search" style={{ position: 'relative' }}>
+          <Search
+            size={15}
+            color="var(--text-faint)"
+            style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)' }}
+          />
+          <input
+            style={{ width: '100%', paddingLeft: 32 }}
+            placeholder="端末名・管理コード・機種名・メーカーで検索"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
         <select value={groupId} onChange={(e) => setGroupId(e.target.value)}>
           <option value="">グループ: すべて</option>
           {(groupsQuery.data ?? []).map((g) => (
@@ -151,9 +159,13 @@ export function DevicesPage() {
         </select>
         {profile?.role === 'admin' && (
           <>
-            <button onClick={() => setShowRegisterQr(true)}>登録用QR</button>
+            <button onClick={() => setShowRegisterQr(true)}>
+              <QrCode size={14} />
+              登録用QR
+            </button>
             <button className="primary" onClick={() => setShowCreate(true)}>
-              ＋ 端末追加
+              <Plus size={14} />
+              端末追加
             </button>
           </>
         )}

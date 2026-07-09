@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { api } from '../lib/api'
@@ -126,7 +127,8 @@ export function GroupsPage() {
       <div className="toolbar">
         <span className="muted">グループの追加・編集・削除、名前・説明・並び順を設定できます</span>
         <button className="primary" style={{ marginLeft: 'auto' }} onClick={() => setShowCreate(true)}>
-          ＋ グループ追加
+          <Plus size={14} />
+          グループ追加
         </button>
       </div>
 
@@ -158,6 +160,7 @@ export function GroupsPage() {
                         if (window.confirm(`「${g.name}」を削除しますか?`)) deleteMutation.mutate(g.id)
                       }}
                     >
+                      <Trash2 size={13} />
                       削除
                     </button>
                   </td>

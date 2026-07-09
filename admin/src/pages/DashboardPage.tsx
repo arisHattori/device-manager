@@ -1,4 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
+import {
+  AlertTriangle,
+  Boxes,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  type LucideIcon,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 import {
   Bar,
@@ -63,15 +72,24 @@ function loadHidden(): CardKey[] {
   }
 }
 
-function StatTile({ label, value, tone }: { label: string; value: number; tone?: 'danger' }) {
+function StatTile({
+  label,
+  value,
+  tone,
+  icon: Icon,
+}: {
+  label: string
+  value: number
+  tone?: 'danger'
+  icon: LucideIcon
+}) {
   return (
-    <div className="table-wrap" style={{ padding: '14px 18px', flex: 1, minWidth: 140 }}>
-      <div className="muted" style={{ fontSize: 12 }}>
+    <div className="stat-tile">
+      <div className="stat-label">
+        <Icon size={14} />
         {label}
       </div>
-      <div style={{ fontSize: 28, fontWeight: 700, color: tone === 'danger' ? 'var(--danger)' : 'var(--text)' }}>
-        {value}
-      </div>
+      <div className={`stat-value${tone === 'danger' ? ' danger' : ''}`}>{value}</div>
     </div>
   )
 }
@@ -192,11 +210,16 @@ export function DashboardPage() {
     <div>
       <h1 className="page-title">ダッシュボード</h1>
 
-      <div style={{ display: 'flex', gap: 12, marginBottom: 16, flexWrap: 'wrap' }}>
-        <StatTile label="総端末数" value={summary.total_devices} />
-        <StatTile label="貸出中" value={summary.lending_devices} />
-        <StatTile label="貸出可能" value={summary.available_devices} />
-        <StatTile label="期限超過" value={summary.overdue_devices} tone={summary.overdue_devices > 0 ? 'danger' : undefined} />
+      <div style={{ display: 'flex', gap: 14, marginBottom: 22, flexWrap: 'wrap' }}>
+        <StatTile label="総端末数" value={summary.total_devices} icon={Boxes} />
+        <StatTile label="貸出中" value={summary.lending_devices} icon={Clock} />
+        <StatTile label="貸出可能" value={summary.available_devices} icon={CheckCircle2} />
+        <StatTile
+          label="期限超過"
+          value={summary.overdue_devices}
+          tone={summary.overdue_devices > 0 ? 'danger' : undefined}
+          icon={AlertTriangle}
+        />
       </div>
 
       <div className="toolbar" style={{ marginBottom: 16 }}>
@@ -213,15 +236,15 @@ export function DashboardPage() {
         {order
           .filter((key) => !hidden.includes(key))
           .map((key) => (
-            <div key={key} className="table-wrap" style={{ padding: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', marginBottom: 8 }}>
-                <strong style={{ fontSize: 13 }}>{CARD_LABELS[key]}</strong>
-                <span style={{ marginLeft: 'auto', display: 'flex', gap: 4 }}>
-                  <button style={{ padding: '2px 8px' }} onClick={() => moveCard(key, -1)} title="左へ移動">
-                    ◀
+            <div key={key} className="chart-card">
+              <div className="chart-head">
+                <strong>{CARD_LABELS[key]}</strong>
+                <span className="chart-nav">
+                  <button onClick={() => moveCard(key, -1)} title="左へ移動">
+                    <ChevronLeft size={14} />
                   </button>
-                  <button style={{ padding: '2px 8px' }} onClick={() => moveCard(key, 1)} title="右へ移動">
-                    ▶
+                  <button onClick={() => moveCard(key, 1)} title="右へ移動">
+                    <ChevronRight size={14} />
                   </button>
                 </span>
               </div>

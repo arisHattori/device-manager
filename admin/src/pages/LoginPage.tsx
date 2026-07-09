@@ -1,3 +1,4 @@
+import { Boxes } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { useAuth } from '../auth/AuthContext'
@@ -25,7 +26,15 @@ export function LoginPage() {
   return (
     <div className="login-page">
       <form className="login-card" onSubmit={onSubmit}>
-        <h1>📦 Device Ledger 管理システム</h1>
+        <h1>
+          <span className="logo-badge" style={{ width: 34, height: 34, borderRadius: 10 }}>
+            <Boxes size={18} color="#fff" />
+          </span>
+          Device Ledger
+        </h1>
+        <p className="muted" style={{ textAlign: 'center', marginTop: -10, marginBottom: 4 }}>
+          管理システムにログイン
+        </p>
         <div className="form-field">
           <label htmlFor="email">メールアドレス</label>
           <input

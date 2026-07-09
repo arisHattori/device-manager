@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { api } from '../lib/api'
@@ -177,7 +178,8 @@ export function OsSupportPage() {
       <div className="toolbar">
         <span className="muted">メーカー・機種名・対応OSバージョンのマスタデータを手動管理します (自動収集はしません)</span>
         <button className="primary" style={{ marginLeft: 'auto' }} onClick={() => setShowCreate(true)}>
-          ＋ 追加
+          <Plus size={14} />
+          追加
         </button>
       </div>
 
@@ -217,6 +219,7 @@ export function OsSupportPage() {
                         }
                       }}
                     >
+                      <Trash2 size={13} />
                       削除
                     </button>
                   </td>
